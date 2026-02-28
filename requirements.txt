@@ -1,5 +1,0 @@
-streamlit
-groq
-langchain-core
-langchain-nvidia-ai-endpoints
-python-dotenv

@@ -1,16 +1,17 @@
 import os
-import streamlit as st
 
+from flask import Flask, request, jsonify
+from flask_cors import CORS
 from groq import Groq
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnableLambda
 from langchain_core.messages import HumanMessage, SystemMessage, AIMessage
 
 # ---------------------------
-# Streamlit basic setup
+# Flask app setup
 # ---------------------------
-st.set_page_config(page_title="Translator (Groq + LCEL)")
-st.title("Translator LangChain Example with Groq")
+app = Flask(__name__)
+CORS(app)
 
 # ---------------------------
 # Groq client from env
@@ -18,13 +19,12 @@ st.title("Translator LangChain Example with Groq")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
 if not GROQ_API_KEY:
-    st.error(
-        "GROQ_API_KEY environment variable is not set.\n\n"
-        "Example (Linux/macOS):\n"
-        "  export GROQ_API_KEY='your_real_key_here'\n\n"
-        "Then run:  streamlit run app.py"
+    raise RuntimeError(
+        "GROQ_API_KEY environment variable is not set.\n"
+        "  Windows:       set GROQ_API_KEY=your_real_key_here\n"
+        "  Linux/macOS:   export GROQ_API_KEY='your_real_key_here'\n"
+        "Then run:  python app.py"
     )
-    st.stop()
 
 groq_client = Groq(api_key=GROQ_API_KEY)
 
@@ -36,6 +36,7 @@ translate_template = ChatPromptTemplate.from_template(
     "Provide only the translated text: {statement}"
 )
 
+
 # ---------------------------
 # Groq wrapper (LCEL Runnable)
 # ---------------------------
@@ -44,11 +45,9 @@ def call_groq(prompt_value):
     prompt_value is usually a ChatPromptValue from ChatPromptTemplate.
     We convert it into Groq-style messages and call the API.
     """
-    # Convert LangChain prompt value to messages
     if hasattr(prompt_value, "to_messages"):
         lc_messages = prompt_value.to_messages()
     else:
-        # Fallback: treat as a single human message
         lc_messages = [HumanMessage(content=str(prompt_value))]
 
     groq_messages = []
@@ -62,12 +61,7 @@ def call_groq(prompt_value):
         else:
             role = "user"
 
-        groq_messages.append(
-            {
-                "role": role,
-                "content": m.content,
-            }
-        )
+        groq_messages.append({"role": role, "content": m.content})
 
     completion = groq_client.chat.completions.create(
         model="openai/gpt-oss-20b",
@@ -85,30 +79,42 @@ groq_runnable = RunnableLambda(call_groq)
 # LCEL chain: prompt → groq_runnable
 chain = translate_template | groq_runnable
 
-# ---------------------------
-# Streamlit UI
-# ---------------------------
-from_language = st.text_input("from_language", value="English")
-to_language = st.text_input("to_language", value="French")
-statement = st.text_area(
-    "statement",
-    value="Langchain is so funny to learn."
-)
 
-if st.button("Translate"):
-    if not statement.strip():
-        st.warning("Please provide some text to translate.")
-    else:
-        try:
-            translation = chain.invoke(
-                {
-                    "from_language": from_language,
-                    "to_language": to_language,
-                    "statement": statement,
-                }
-            )
+# ---------------------------
+# API Routes
+# ---------------------------
+@app.route("/api/translate", methods=["POST"])
+def translate():
+    """Expects JSON: { from_language, to_language, statement }"""
+    data = request.get_json(force=True)
 
-            st.subheader("Translation")
-            st.write(translation)
-        except Exception as e:
-            st.error(f"Error while calling Groq: {e}")
+    from_language = data.get("from_language", "").strip()
+    to_language = data.get("to_language", "").strip()
+    statement = data.get("statement", "").strip()
+
+    if not from_language or not to_language or not statement:
+        return jsonify({"error": "from_language, to_language, and statement are required."}), 400
+
+    try:
+        translation = chain.invoke(
+            {
+                "from_language": from_language,
+                "to_language": to_language,
+                "statement": statement,
+            }
+        )
+        return jsonify({"translation": translation})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route("/api/health", methods=["GET"])
+def health():
+    return jsonify({"status": "ok"})
+
+
+# ---------------------------
+# Run
+# ---------------------------
+if __name__ == "__main__":
+    app.run(debug=True, port=5000)

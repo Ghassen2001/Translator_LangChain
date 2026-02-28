@@ -1,0 +1,102 @@
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.hero {
+  text-align: center;
+  padding: 2rem 0 0.5rem;
+}
+
+.hero h1 {
+  font-size: 2.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.tagline {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+.info-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 1.8rem 2rem;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+}
+
+.info-card h2 {
+  font-size: 1.25rem;
+  margin-bottom: 0.75rem;
+  color: #667eea;
+}
+
+.info-card p,
+.info-card li {
+  font-size: 1rem;
+  line-height: 1.65;
+  color: #333;
+}
+
+.info-card ol {
+  padding-left: 1.3rem;
+}
+
+.info-card li {
+  margin-bottom: 0.4rem;
+}
+
+/* Tech grid */
+.tech-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.tech-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 1rem 0.5rem;
+  background: #f7f8fc;
+  border-radius: 12px;
+}
+
+.tech-icon {
+  font-size: 1.8rem;
+  margin-bottom: 0.3rem;
+}
+
+.tech-item strong {
+  font-size: 1rem;
+  color: #1a1a2e;
+}
+
+.tech-item small {
+  color: #888;
+  font-size: 0.82rem;
+  margin-top: 0.15rem;
+}
+
+/* CTA button */
+.cta-button {
+  display: block;
+  text-align: center;
+  padding: 0.9rem;
+  background: #ffffff;
+  color: #667eea;
+  font-size: 1.1rem;
+  font-weight: 700;
+  border-radius: 12px;
+  text-decoration: none;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.cta-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 50px rgba(0, 0, 0, 0.15);
+}
